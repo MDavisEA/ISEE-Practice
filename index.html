@@ -58,7 +58,8 @@ main{padding-block:8px 40px}
 .intro{padding-block:28px 22px;max-width:46rem}
 .intro h1{font-size:clamp(2rem,5vw,3.1rem);font-weight:800;letter-spacing:-.01em}
 .intro p{font-size:1.1rem;color:var(--muted);margin:.8em 0 0}
-.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.levels{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media (min-width:760px){.levels{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .levelcard{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:22px;display:flex;flex-direction:column;gap:10px;
   text-decoration:none;color:var(--ink);transition:border-color .15s,transform .15s}
 .levelcard:hover{border-color:var(--accent);transform:translateY(-2px)}
@@ -87,11 +88,25 @@ main{padding-block:8px 40px}
 .meter .no{background:var(--bad)}
 .seccard .stat{font-size:.92rem;font-variant-numeric:tabular-nums}
 .seccard .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
-.official{margin-top:16px;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
-@media (max-width:700px){.official{grid-template-columns:minmax(0,1fr)}}
-.official h2{font-size:1.35rem;margin-top:4px}
-.official p{margin:.4em 0 0;color:var(--muted);font-size:.95rem}
+.official{margin-top:16px;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:22px;display:grid;gap:18px}
+.official h2{font-size:1.45rem;margin-top:4px}
+.offhead p{margin:.4em 0 0;color:var(--muted);font-size:.95rem;max-width:62ch}
 .official .actions{display:flex;gap:8px;flex-wrap:wrap}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:0;counter-reset:step}
+.steps>li{counter-increment:step;position:relative;padding:16px 0 16px 48px;border-top:1.5px solid var(--line);display:grid;gap:10px;min-width:0}
+.steps>li::before{content:counter(step);position:absolute;left:0;top:14px;width:32px;height:32px;border-radius:50%;border:2px solid var(--ink);
+  display:grid;place-items:center;font-weight:700;font-size:.9rem}
+.stephead{display:grid;gap:2px}
+.stephead .muted{font-size:.92rem}
+.paper{display:grid;gap:0;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.paperrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px}
+.paperrow+.paperrow{border-top:1.5px solid var(--line)}
+.paperrow>div:first-child{display:grid;min-width:0}
+.paperrow .muted{font-size:.85rem;font-variant-numeric:tabular-nums}
+.ptimer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:10px;background:var(--pencil-soft)}
+.ptimer #ptLabel{font-weight:700}
+.ptimer .clock{font-size:1.4rem;min-width:5ch;text-align:left}
+.offnote{margin:0;font-size:.9rem}
 .choice-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
 .choice-row .eyebrow{margin-right:4px}
 .settings{margin-top:22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 18px;border:1.5px dashed var(--line);border-radius:var(--radius)}
@@ -242,12 +257,22 @@ const REAL = {
   middle:{verbal:[40,20],quant:[37,35],reading:[36,35],math:[47,40]},
   upper:{verbal:[40,20],quant:[37,35],reading:[36,35],math:[47,40]}
 };
-// Official, free practice materials from E3n (formerly ERB), the makers of the ISEE. Linked, not copied.
+// Official, free practice materials from E3n (formerly ERB), the makers of the ISEE.
+// Linked, not copied: each link opens E3n's own PDF at the right page (#page=N). Page numbers are from the 2021 guides.
+// sections: [name, first page, questions, minutes] for the guide's paper practice test.
 const OFFICIAL = {
-  lower:{test:"https://iseelower.starttest.com/", guide:"https://cdn.erblearn.org/www/20210712_ERB_ISEE_What_To_Expect_Guide_Lower-Level.pdf"},
-  middle:{test:"https://iseemiddle.starttest.com/", guide:"https://cdn.erblearn.org/www/20210712_ERB_ISEE_What_to_Expect_Guide_Middle-Level.pdf"},
-  upper:{test:"https://iseeupper.starttest.com/", guide:"https://cdn.erblearn.org/www/20210712_ERB_ISEE_What_to_Expect_Guide_Upper-Level.pdf"}
+  lower:{online:"https://iseelower.starttest.com/", guide:"https://cdn.erblearn.org/www/20210712_ERB_ISEE_What_To_Expect_Guide_Lower-Level.pdf",
+    test:[73,107], sheet:[138,139], key:[116,119], score:[113,123],
+    sections:[["Verbal Reasoning",74,30,18],["Quantitative Reasoning",80,35,34],["Reading Comprehension",90,20,20],["Mathematics Achievement",100,25,25]]},
+  middle:{online:"https://iseemiddle.starttest.com/", guide:"https://cdn.erblearn.org/www/20210712_ERB_ISEE_What_to_Expect_Guide_Middle-Level.pdf",
+    test:[74,119], sheet:[151,152], key:[129,132], score:[126,136],
+    sections:[["Verbal Reasoning",75,35,17.5],["Quantitative Reasoning",82,32,30],["Reading Comprehension",95,30,30],["Mathematics Achievement",107,42,36]]},
+  upper:{online:"https://iseeupper.starttest.com/", guide:"https://cdn.erblearn.org/www/20210712_ERB_ISEE_What_to_Expect_Guide_Upper-Level.pdf",
+    test:[70,111], sheet:[143,144], key:[121,124], score:[118,128],
+    sections:[["Verbal Reasoning",71,35,17.5],["Quantitative Reasoning",78,32,30],["Reading Comprehension",89,30,30],["Mathematics Achievement",101,42,36]]}
 };
+const pdfAt = (lv,page) => OFFICIAL[lv].guide + "#page=" + page;
+const pages = r => r[0] === r[1] ? "page " + r[0] : "pages " + r[0] + "–" + r[1];
 const pace = (lv,sec) => { const [q,m]=REAL[lv][sec]; return Math.round(m*60/q); };
 const DIRECTIONS = {
   "synonym":"Select the word that is most nearly the same in meaning as the word in capital letters.",
@@ -351,7 +376,7 @@ document.addEventListener("visibilitychange", () => {
 
 /* ---------- routing ---------- */
 function route(){
-  stopTick(); cur = null; paused = false;
+  stopTick(); stopPaper(); cur = null; paused = false;
   const h = (location.hash || "").replace(/^#/, "");
   const [lv, sec] = h.split("-");
   document.querySelectorAll("#levelnav a").forEach(a => a.setAttribute("aria-current", String(a.dataset.level === lv)));
@@ -385,7 +410,7 @@ function renderHome(){
     <div class="how">
       <div><h3>Four sections, like the real test</h3><p>Verbal Reasoning, Quantitative Reasoning, Reading Comprehension and Mathematics Achievement, in the official question formats.</p></div>
       <div><h3>A timer at real-test speed</h3><p>Each set is timed at the pace of the actual ISEE. Pause any time. The clock stops while you read explanations.</p></div>
-      <div><h3>Official tests, one click away</h3><p>Each level also links to the free official practice test and guide from the makers of the ISEE, for a full-length run.</p></div>
+      <div><h3>The official practice test, too</h3><p>Each level has the full official practice test to do on paper, with links that open right at the test, the answer sheet and the answer key, plus a section timer.</p></div>
       <div><h3>Progress that sticks</h3><p>No account needed. Your answers are saved in this browser, so you can pick up where you left off.</p></div>
     </div>`;
 }
@@ -417,20 +442,13 @@ function renderLevel(lv){
             ${st ? `<button class="btn" data-reset="${s.key}">Start over</button>` : ""}</div>
         </article>`;}).join("")}
     </div>
-    <section class="official" aria-labelledby="offTitle">
-      <div><span class="eyebrow">Official practice test · from the makers of the ISEE</span>
-        <h2 id="offTitle">Official ${v.name} practice test</h2>
-        <p>A free, full-length sample test from E3n (formerly ERB), with real directions and timing. It opens on the official site and scores your answers there. The PDF guide has the same test on paper, with an answer key and sample questions.</p></div>
-      <div class="actions">
-        <a class="btn primary" href="${OFFICIAL[lv].test}" target="_blank" rel="noopener">Take the official online test ↗</a>
-        <a class="btn" href="${OFFICIAL[lv].guide}" target="_blank" rel="noopener">Official guide (PDF) ↗</a>
-      </div>
-    </section>
+    ${officialHTML(lv)}
     <div class="settings">
       <label class="switch"><input type="checkbox" id="timerToggle" ${store.timerOn?"checked":""}> Show a timer at real-test pace</label>
       <span class="confirm" id="wipeArea"><button class="btn small" id="wipeBtn">Clear all ${v.name} progress</button></span>
     </div>`;
   document.getElementById("timerToggle").onchange = e => { store.timerOn = e.target.checked; save(); };
+  wireOfficial(lv);
   app.querySelectorAll("[data-reset]").forEach(b => b.onclick = () => {
     resetSec(lv,b.dataset.reset); delete store.sections[lv+"-"+b.dataset.reset]; save(); renderLevel(lv);
   });
@@ -444,6 +462,58 @@ function renderLevel(lv){
       save(); renderLevel(lv);
     };
   };
+}
+
+/* ---------- official paper practice test ---------- */
+function officialHTML(lv){
+  const o = OFFICIAL[lv], v = LEVELS[lv];
+  const link = (page, label, cls) => `<a class="btn${cls?" "+cls:""}" href="${pdfAt(lv,page)}" target="_blank" rel="noopener">${label} ↗</a>`;
+  return `<section class="official" aria-labelledby="offTitle">
+    <div class="offhead">
+      <span class="eyebrow">Official practice test · on paper</span>
+      <h2 id="offTitle">Official ${v.name} practice test</h2>
+      <p>The full practice test from E3n (formerly ERB), the makers of the ISEE. Each button opens their free guide at the right page. To print only what you need, choose <b>Pages</b> in the print window and type the page numbers shown.</p>
+    </div>
+    <ol class="steps">
+      <li><div class="stephead"><b>Print the answer sheet</b><span class="muted">Two pages of answer bubbles, like the real test.</span></div>
+        <div class="actions">${link(o.sheet[0], "Answer sheet · " + pages(o.sheet))}</div></li>
+      <li><div class="stephead"><b>Take the test, one section at a time</b><span class="muted">Print ${pages(o.test)}, or work from the screen. Use the timer for each section.</span></div>
+        <div class="actions">${link(o.test[0], "Practice test · " + pages(o.test), "primary")}</div>
+        <div class="paper" role="list">
+          ${o.sections.map((s,i) => `<div class="paperrow" role="listitem">
+            <div><b>${s[0]}</b><span class="muted">${s[2]} questions · ${mmss(s[3]*60)} min · starts on page ${s[1]}</span></div>
+            <div class="actions"><a class="btn small" href="${pdfAt(lv,s[1])}" target="_blank" rel="noopener">Open ↗</a>
+              <button class="btn small" data-ptimer="${i}">Time it</button></div></div>`).join("")}
+        </div>
+        <div class="ptimer" id="ptimer" hidden>
+          <span id="ptLabel"></span><span class="clock" id="ptClock">0:00</span>
+          <button class="btn small primary" id="ptToggle">Pause</button><button class="btn small" id="ptReset">Reset</button><button class="btn small" id="ptClose">Close</button>
+          <span class="muted" id="ptDone" hidden>Time’s up. Put your pencil down.</span>
+        </div></li>
+      <li><div class="stephead"><b>Check your answers</b><span class="muted">Mark each one right or wrong, then use the tables to turn your score into a scaled score.</span></div>
+        <div class="actions">${link(o.key[0], "Answer key · " + pages(o.key))}${link(o.score[0], "Scoring · " + pages(o.score))}</div></li>
+    </ol>
+    <p class="muted offnote">The essay is in the guide too; it’s not scored. Prefer a computer? <a href="${o.online}" target="_blank" rel="noopener">Take the official online version ↗</a></p>
+  </section>`;
+}
+let ptick = null, pt = null;
+function stopPaper(){ if (ptick){ clearInterval(ptick); ptick = null; } }
+function wireOfficial(lv){
+  const box = document.getElementById("ptimer"); if (!box) return;
+  const clock = document.getElementById("ptClock"), tog = document.getElementById("ptToggle"), done = document.getElementById("ptDone");
+  const paint = () => { clock.textContent = mmss(Math.max(0, pt.left)); tog.textContent = pt.running ? "Pause" : (pt.left === pt.total ? "Start" : "Resume"); done.hidden = pt.left > 0; tog.disabled = pt.left <= 0; };
+  const run = on => { stopPaper(); pt.running = on && pt.left > 0;
+    if (pt.running) ptick = setInterval(() => { pt.left -= 1; if (pt.left <= 0){ pt.running = false; stopPaper(); } paint(); }, 1000);
+    paint(); };
+  app.querySelectorAll("[data-ptimer]").forEach(b => b.onclick = () => {
+    const s = OFFICIAL[lv].sections[+b.dataset.ptimer];
+    pt = {total: Math.round(s[3]*60), left: Math.round(s[3]*60), running:false};
+    document.getElementById("ptLabel").textContent = s[0];
+    box.hidden = false; run(true); box.scrollIntoView({block:"nearest"});
+  });
+  tog.onclick = () => run(!pt.running);
+  document.getElementById("ptReset").onclick = () => { pt.left = pt.total; run(false); };
+  document.getElementById("ptClose").onclick = () => { stopPaper(); box.hidden = true; };
 }
 
 function renderPractice(lv, sec){
