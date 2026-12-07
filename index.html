@@ -481,7 +481,7 @@ function officialHTML(lv){
         <div class="actions">${link(o.test[0], "Practice test · " + pages(o.test), "primary")}</div>
         <div class="paper" role="list">
           ${o.sections.map((s,i) => `<div class="paperrow" role="listitem">
-            <div><b>${s[0]}</b><span class="muted">${s[2]} questions · ${mmss(s[3]*60)} min · starts on page ${s[1]}</span></div>
+            <div><b>${s[0]}</b><span class="muted">${s[2]} questions · ${String(s[3]).replace(".5","½")} minutes · starts on page ${s[1]}</span></div>
             <div class="actions"><a class="btn small" href="${pdfAt(lv,s[1])}" target="_blank" rel="noopener">Open ↗</a>
               <button class="btn small" data-ptimer="${i}">Time it</button></div></div>`).join("")}
         </div>
