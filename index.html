@@ -74,7 +74,9 @@ main{padding-block:8px 40px}
 .levelhead{padding-block:22px 18px;display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
 .levelhead h1{font-size:clamp(1.8rem,4vw,2.5rem);font-weight:800}
 .levelhead p{margin:.3em 0 0;color:var(--muted)}
-.sections{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.sections{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media (min-width:560px){.sections{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1060px){.sections{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .seccard{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:10px}
 .seccard h2{font-size:1.35rem}
 .seccard .blurb{margin:0;color:var(--muted);font-size:.95rem}
@@ -85,6 +87,13 @@ main{padding-block:8px 40px}
 .meter .no{background:var(--bad)}
 .seccard .stat{font-size:.92rem;font-variant-numeric:tabular-nums}
 .seccard .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.official{margin-top:16px;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
+@media (max-width:700px){.official{grid-template-columns:minmax(0,1fr)}}
+.official h2{font-size:1.35rem;margin-top:4px}
+.official p{margin:.4em 0 0;color:var(--muted);font-size:.95rem}
+.official .actions{display:flex;gap:8px;flex-wrap:wrap}
+.choice-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.choice-row .eyebrow{margin-right:4px}
 .settings{margin-top:22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 18px;border:1.5px dashed var(--line);border-radius:var(--radius)}
 .switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-weight:700}
 .switch input{width:20px;height:20px;accent-color:var(--accent)}
@@ -193,7 +202,7 @@ footer ul{margin:0;padding-left:1.1em}
   <footer>
     <div>These are original practice questions written in the format of the ISEE. They are not official ISEE questions. ISEE is a test of E3n (formerly ERB). For a full-length official practice test, use the free official materials:</div>
     <ul>
-      <li>Official online sample tests: <a href="http://iseelower.erblearn.org/" target="_blank" rel="noopener">Lower</a> · <a href="http://iseemiddle.erblearn.org/" target="_blank" rel="noopener">Middle</a> · <a href="http://iseeupper.erblearn.org/" target="_blank" rel="noopener">Upper</a></li>
+      <li>Official online sample tests: <a href="https://iseelower.starttest.com/" target="_blank" rel="noopener">Lower</a> · <a href="https://iseemiddle.starttest.com/" target="_blank" rel="noopener">Middle</a> · <a href="https://iseeupper.starttest.com/" target="_blank" rel="noopener">Upper</a></li>
       <li>“What to Expect on the ISEE” guides (PDF): <a href="https://cdn.erblearn.org/www/20210712_ERB_ISEE_What_To_Expect_Guide_Lower-Level.pdf" target="_blank" rel="noopener">Lower</a> · <a href="https://cdn.erblearn.org/www/20210712_ERB_ISEE_What_to_Expect_Guide_Middle-Level.pdf" target="_blank" rel="noopener">Middle</a> · <a href="https://cdn.erblearn.org/www/20210712_ERB_ISEE_What_to_Expect_Guide_Upper-Level.pdf" target="_blank" rel="noopener">Upper</a></li>
     </ul>
     <div>Your progress is saved in this browser on this device only.</div>
@@ -232,6 +241,12 @@ const REAL = {
   lower:{verbal:[34,20],quant:[38,35],reading:[25,25],math:[30,30]},
   middle:{verbal:[40,20],quant:[37,35],reading:[36,35],math:[47,40]},
   upper:{verbal:[40,20],quant:[37,35],reading:[36,35],math:[47,40]}
+};
+// Official, free practice materials from E3n (formerly ERB), the makers of the ISEE. Linked, not copied.
+const OFFICIAL = {
+  lower:{test:"https://iseelower.starttest.com/", guide:"https://cdn.erblearn.org/www/20210712_ERB_ISEE_What_To_Expect_Guide_Lower-Level.pdf"},
+  middle:{test:"https://iseemiddle.starttest.com/", guide:"https://cdn.erblearn.org/www/20210712_ERB_ISEE_What_to_Expect_Guide_Middle-Level.pdf"},
+  upper:{test:"https://iseeupper.starttest.com/", guide:"https://cdn.erblearn.org/www/20210712_ERB_ISEE_What_to_Expect_Guide_Upper-Level.pdf"}
 };
 const pace = (lv,sec) => { const [q,m]=REAL[lv][sec]; return Math.round(m*60/q); };
 const DIRECTIONS = {
@@ -370,6 +385,7 @@ function renderHome(){
     <div class="how">
       <div><h3>Four sections, like the real test</h3><p>Verbal Reasoning, Quantitative Reasoning, Reading Comprehension and Mathematics Achievement, in the official question formats.</p></div>
       <div><h3>A timer at real-test speed</h3><p>Each set is timed at the pace of the actual ISEE. Pause any time. The clock stops while you read explanations.</p></div>
+      <div><h3>Official tests, one click away</h3><p>Each level also links to the free official practice test and guide from the makers of the ISEE, for a full-length run.</p></div>
       <div><h3>Progress that sticks</h3><p>No account needed. Your answers are saved in this browser, so you can pick up where you left off.</p></div>
     </div>`;
 }
@@ -379,8 +395,9 @@ function renderLevel(lv){
   document.title = v.name + " · ISEE Practice Room";
   app.innerHTML = `
     <section class="levelhead">
-      <div><span class="eyebrow">${v.grades}</span><h1>${v.name}</h1><p>${v.who}. Choose a section to practice.</p></div>
+      <div><span class="eyebrow">${v.grades}</span><h1>${v.name}</h1><p>${v.who}. Practice one section at a time here, or take the official full-length practice test.</p></div>
     </section>
+    <div class="choice-row"><span class="eyebrow">Practice questions · explanations for every answer</span></div>
     <div class="sections">
       ${SECTIONS.map(s => {
         const t = tally(lv,s.key), st = store.sections[lv+"-"+s.key];
@@ -400,6 +417,15 @@ function renderLevel(lv){
             ${st ? `<button class="btn" data-reset="${s.key}">Start over</button>` : ""}</div>
         </article>`;}).join("")}
     </div>
+    <section class="official" aria-labelledby="offTitle">
+      <div><span class="eyebrow">Official practice test · from the makers of the ISEE</span>
+        <h2 id="offTitle">Official ${v.name} practice test</h2>
+        <p>A free, full-length sample test from E3n (formerly ERB), with real directions and timing. It opens on the official site and scores your answers there. The PDF guide has the same test on paper, with an answer key and sample questions.</p></div>
+      <div class="actions">
+        <a class="btn primary" href="${OFFICIAL[lv].test}" target="_blank" rel="noopener">Take the official online test ↗</a>
+        <a class="btn" href="${OFFICIAL[lv].guide}" target="_blank" rel="noopener">Official guide (PDF) ↗</a>
+      </div>
+    </section>
     <div class="settings">
       <label class="switch"><input type="checkbox" id="timerToggle" ${store.timerOn?"checked":""}> Show a timer at real-test pace</label>
       <span class="confirm" id="wipeArea"><button class="btn small" id="wipeBtn">Clear all ${v.name} progress</button></span>
